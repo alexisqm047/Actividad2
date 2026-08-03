@@ -1,4 +1,11 @@
+using Escenario02.Aplicacion.InyeccionDependencias;
+using System.Reflection;
+using System.Text.Json.Serialization;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services
+       .AddAplicacion();
 
 // Add services to the container.
 
@@ -6,6 +13,24 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter());
+    });
+
+
+builder.Services.AddSwaggerGen(c =>
+{
+    var xml = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+
+    var path = Path.Combine(AppContext.BaseDirectory, xml);
+
+    c.IncludeXmlComments(path);
+});
 
 var app = builder.Build();
 
@@ -21,5 +46,6 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
 
 app.Run();

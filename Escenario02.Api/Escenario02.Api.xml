@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Escenario02.Api</name>
+    </assembly>
+    <members>
+        <member name="T:Escenario02.Api.Controllers.BridgeController">
+            <summary>
+            Permite enviar una notificación utilizando el patrón Bridge,
+            desacoplando el tipo de notificación de la plataforma donde será mostrada.
+            </summary>
+        </member>
+        <member name="M:Escenario02.Api.Controllers.BridgeController.Ejecutar(Escenario02.Aplicacion.Bridge.DTOs.CrearNotificacionRequest)">
+             <summary>
+             Envía una notificación a la plataforma seleccionada.
+             </summary>
+             <remarks>
+             Permite combinar diferentes tipos de notificación con diferentes plataformas.
+            
+             Tipos de notificación disponibles:
+             - Mensaje
+             - Alerta
+             - Advertencia
+             - Confirmacion
+            
+             Plataformas disponibles:
+             - Web
+             - Movil
+             - Escritorio
+            
+             Ejemplo:
+            
+                 POST /api/Bridge
+                 {
+                     "tipo":"Mensaje",
+                     "plataforma":"Web",
+                     "mensaje":"Bienvenido al sistema"
+                 }
+            
+             </remarks>
+             <param name="request">Datos de la notificación.</param>
+             <returns>Resultado de la operación.</returns>
+             <response code="200">Notificación enviada correctamente.</response>
+             <response code="400">La plataforma o el tipo de notificación no son válidos.</response>
+        </member>
+    </members>
+</doc>

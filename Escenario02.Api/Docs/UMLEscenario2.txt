@@ -1,0 +1,143 @@
+@startuml
+!theme materia-outline
+title Escenario 2 - Patrón Bridge + Simple Factory
+
+skinparam classAttributeIconSize 0
+
+package "API" {
+
+class BridgeController{
+    +Ejecutar(request : CrearNotificacionRequest) : IActionResult
+}
+
+}
+
+package "Aplicación" {
+
+interface IBridgeService{
+    +Ejecutar(request : CrearNotificacionRequest) : ResultadoNotificacionDto
+}
+
+class BridgeService{
+    -notificacionFactory : INotificacionFactory
+    +Ejecutar(request : CrearNotificacionRequest) : ResultadoNotificacionDto
+}
+
+interface INotificacionFactory{
+    +Crear(tipo : TipoNotificacion,
+           plataforma : TipoPlataforma) : Notificacion
+}
+
+class NotificacionFactory
+
+class CrearNotificacionRequest{
+    +Tipo : TipoNotificacion
+    +Plataforma : TipoPlataforma
+    +Mensaje : string
+}
+
+class ResultadoNotificacionDto{
+    +Tipo : string
+    +Plataforma : string
+    +Resultado : string
+}
+
+}
+
+package "Dominio" {
+
+enum TipoNotificacion{
+    Mensaje
+    Alerta
+    Advertencia
+    Confirmacion
+}
+
+enum TipoPlataforma{
+    Web
+    Movil
+    Escritorio
+}
+
+interface IPlataforma{
+    +Mostrar(mensaje : string) : string
+}
+
+class PlataformaWeb{
+    +Mostrar(mensaje : string) : string
+}
+
+class PlataformaMovil{
+    +Mostrar(mensaje : string) : string
+}
+
+class PlataformaEscritorio{
+    +Mostrar(mensaje : string) : string
+}
+
+abstract class Notificacion{
+    #Plataforma : IPlataforma
+    +Enviar(mensaje : string) : string
+}
+
+class Mensaje{
+    +Enviar(mensaje : string) : string
+}
+
+class Alerta{
+    +Enviar(mensaje : string) : string
+}
+
+class Advertencia{
+    +Enviar(mensaje : string) : string
+}
+
+class Confirmacion{
+    +Enviar(mensaje : string) : string
+}
+
+}
+
+'========================
+' API
+'========================
+
+BridgeController --> IBridgeService
+BridgeController --> CrearNotificacionRequest
+BridgeController --> ResultadoNotificacionDto
+
+'========================
+' Aplicación
+'========================
+
+BridgeService ..|> IBridgeService
+
+BridgeService --> INotificacionFactory
+BridgeService --> CrearNotificacionRequest
+BridgeService --> ResultadoNotificacionDto
+
+NotificacionFactory ..|> INotificacionFactory
+
+NotificacionFactory --> TipoNotificacion
+NotificacionFactory --> TipoPlataforma
+NotificacionFactory --> Notificacion
+
+CrearNotificacionRequest --> TipoNotificacion
+CrearNotificacionRequest --> TipoPlataforma
+
+'========================
+' Bridge
+'========================
+
+Notificacion --> IPlataforma
+
+Mensaje --|> Notificacion
+Alerta --|> Notificacion
+Advertencia --|> Notificacion
+Confirmacion --|> Notificacion
+
+PlataformaWeb ..|> IPlataforma
+PlataformaMovil ..|> IPlataforma
+PlataformaEscritorio ..|> IPlataforma
+
+@enduml
